@@ -13,7 +13,6 @@ except ImportError as exc:
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo, Image
-from cv_bridge import CvBridge
 
 
 def _camera_info_from_calibration(calibration_handler, socket, width, height, frame_id):
@@ -90,11 +89,11 @@ class DepthAIPublisher(Node):
         self.publisher_ = self.create_publisher(Image, topic_name, 10)
         self.camera_info_pub = self.create_publisher(CameraInfo, camera_info_topic, 10)
         
-        # CvBridge converteert OpenCV-matrices naar sensor_msgs/Image.
-        self.bridge = CvBridge()
         
         # Maak een nieuwe DepthAI pipeline-instantie.
-        self.pipeline = dai.Pipeline()
+        # USB 2 (HIGH) is stabieler via usbipd/WSL; 640x400@30 past ruim binnen de bandbreedte.
+        self.device = dai.Device(dai.UsbSpeed.HIGH)
+        self.pipeline = dai.Pipeline(self.device)
         self.camera_info_template = None
         
         # DepthAI v3: maak een camera-node op CAM_A en vraag direct host-output.
@@ -144,7 +143,13 @@ class DepthAIPublisher(Node):
                 stamp = self.get_clock().now().to_msg()
                 
                 # Converteer OpenCV BGR-frame naar ROS Image en publiceer direct.
-                ros_image = self.bridge.cv2_to_imgmsg(cv_frame, encoding="bgr8")
+                # cv_bridge is NumPy-1.x-only; vul het bericht handmatig.
+                ros_image = Image()
+                ros_image.height, ros_image.width = cv_frame.shape[:2]
+                ros_image.encoding = 'bgr8'
+                ros_image.is_bigendian = 0
+                ros_image.step = ros_image.width * 3
+                ros_image.data = cv_frame.tobytes()
                 ros_image.header.stamp = stamp
                 ros_image.header.frame_id = self.frame_id
                 self.publisher_.publish(ros_image)
