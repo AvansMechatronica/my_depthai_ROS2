@@ -1,9 +1,14 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 from launch_ros.actions import Node
+from my_depthai_python.launch_utils import (
+    camera_condition,
+    compressed_image_nodes,
+    mode_arguments,
+    rviz_action,
+)
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -106,18 +111,12 @@ def generate_launch_description() -> LaunchDescription:
                 'queue_size': LaunchConfiguration('queue_size'),
             }
         ],
+        condition=camera_condition(),
     )
 
     # RViz wordt alleen gestart wanneer start_rviz=true.
     # Dit voorkomt onnodige GUI-processen op systemen zonder display.
-    rviz_node = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        output='screen',
-        arguments=['-d', LaunchConfiguration('rviz_config')],
-        condition=IfCondition(LaunchConfiguration('start_rviz')),
-    )
+    rviz_node = rviz_action()
 
     # Volgorde in LaunchDescription:
     # 1) eerst argumentdeclaraties (zodat overrides bekend zijn),
@@ -127,6 +126,7 @@ def generate_launch_description() -> LaunchDescription:
     # Deze structuur maakt de launchfile leesbaar en voorspelbaar.
     return LaunchDescription(
         [
+            *mode_arguments(),
             topic_name_arg,
             camera_info_topic_arg,
             width_arg,
@@ -137,6 +137,7 @@ def generate_launch_description() -> LaunchDescription:
             start_rviz_arg,
             rviz_config_arg,
             depthai_node,
+            *compressed_image_nodes(LaunchConfiguration('topic_name')),
             rviz_node,
         ]
     )

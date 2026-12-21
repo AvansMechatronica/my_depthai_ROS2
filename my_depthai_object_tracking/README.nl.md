@@ -52,6 +52,8 @@ ros2 run my_depthai_object_tracking kalman_tracking_markers_node
 
 ## Handige launch-argumenten
 
+- `mode` - `local` (alles op 1 computer, standaard), `camera` (alleen camerakant, bv. Raspberry Pi) of `rviz` (alleen RViz)
+- `image_transport` - `compressed` (standaard) of `raw`, voor beelden tussen twee computers
 - `device` - optionele OAK device id/naam/IP
 - `fps_limit` - runtime FPS-limiet (`0` gebruikt platform-default)
 - `model_name` - model-bestandsnaam in `depthai_models/` (`.yaml` of `.tar.xz`)

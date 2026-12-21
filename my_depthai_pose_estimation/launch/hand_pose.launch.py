@@ -1,10 +1,15 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
-from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from my_depthai_python.launch_utils import (
+    camera_condition,
+    compressed_image_nodes,
+    mode_arguments,
+    rviz_action,
+)
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -133,6 +138,7 @@ def generate_launch_description() -> LaunchDescription:
                 "reconnect_interval_sec": LaunchConfiguration("reconnect_interval_sec"),
             }
         ],
+        condition=camera_condition(),
     )
 
     hand_pose_markers_node = Node(
@@ -146,16 +152,10 @@ def generate_launch_description() -> LaunchDescription:
                 "markers_topic": LaunchConfiguration("markers_topic"),
             }
         ],
+        condition=camera_condition(),
     )
 
-    rviz_node = Node(
-        package="rviz2",
-        executable="rviz2",
-        name="rviz2",
-        output="screen",
-        arguments=["-d", LaunchConfiguration("rviz_config")],
-        condition=IfCondition(LaunchConfiguration("start_rviz")),
-    )
+    rviz_node = rviz_action()
 
     set_fastdds_transport = SetEnvironmentVariable(
         name="FASTDDS_BUILTIN_TRANSPORTS",
@@ -180,11 +180,12 @@ def generate_launch_description() -> LaunchDescription:
             "cam_pitch": LaunchConfiguration("cam_pitch"),
             "cam_yaw": LaunchConfiguration("cam_yaw"),
         }.items(),
-        condition=IfCondition(LaunchConfiguration("start_urdf")),
+        condition=camera_condition("start_urdf"),
     )
 
     return LaunchDescription(
         [
+            *mode_arguments(),
             device_arg,
             media_path_arg,
             fps_limit_arg,
@@ -210,6 +211,7 @@ def generate_launch_description() -> LaunchDescription:
             urdf_launch,
             hand_pose_node,
             hand_pose_markers_node,
+            *compressed_image_nodes(LaunchConfiguration("image_topic")),
             rviz_node,
         ]
     )

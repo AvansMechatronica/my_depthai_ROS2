@@ -71,6 +71,8 @@ ros2 launch my_depthai_pose_estimation animal_pose.launch.py
 
 Common arguments available in launch files:
 
+- `mode` - `local` (everything on one computer, default), `camera` (camera side only, e.g. Raspberry Pi) or `rviz` (RViz only).
+- `image_transport` - `compressed` (default) or `raw`, for images between two computers.
 - `device` - Optional OAK device id/name/IP.
 - `media_path` - Optional video file input instead of camera stream.
 - `fps_limit` - Runtime FPS cap (`0` uses platform default).

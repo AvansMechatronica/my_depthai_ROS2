@@ -1,11 +1,16 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from launch.substitutions import PathJoinSubstitution
+from my_depthai_python.launch_utils import (
+    camera_condition,
+    compressed_image_nodes,
+    mode_arguments,
+    rviz_action,
+)
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -154,16 +159,10 @@ def generate_launch_description() -> LaunchDescription:
                 "reconnect_interval_sec": LaunchConfiguration("reconnect_interval_sec"),
             }
         ],
+        condition=camera_condition(),
     )
 
-    rviz_node = Node(
-        package="rviz2",
-        executable="rviz2",
-        name="rviz2",
-        output="screen",
-        arguments=["-d", LaunchConfiguration("rviz_config")],
-        condition=IfCondition(LaunchConfiguration("start_rviz")),
-    )
+    rviz_node = rviz_action()
 
     kalman_tracking_markers_node = Node(
         package="my_depthai_object_tracking",
@@ -176,7 +175,7 @@ def generate_launch_description() -> LaunchDescription:
                 "markers_topic": LaunchConfiguration("markers_topic"),
             }
         ],
-        condition=IfCondition(LaunchConfiguration("start_markers")),
+        condition=camera_condition("start_markers"),
     )
 
     urdf_launch = IncludeLaunchDescription(
@@ -197,11 +196,12 @@ def generate_launch_description() -> LaunchDescription:
             "cam_pitch": LaunchConfiguration("cam_pitch"),
             "cam_yaw": LaunchConfiguration("cam_yaw"),
         }.items(),
-        condition=IfCondition(LaunchConfiguration("start_urdf")),
+        condition=camera_condition("start_urdf"),
     )
 
     return LaunchDescription(
         [
+            *mode_arguments(),
             start_urdf_arg,
             camera_model_arg,
             tf_prefix_arg,
@@ -228,6 +228,7 @@ def generate_launch_description() -> LaunchDescription:
             urdf_launch,
             kalman_tracking_node,
             kalman_tracking_markers_node,
+            *compressed_image_nodes(LaunchConfiguration("image_topic")),
             rviz_node,
         ]
     )

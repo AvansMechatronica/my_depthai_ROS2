@@ -69,6 +69,7 @@ my_depthai_python/
 ├── my_depthai_python/
 │   ├── depthai_template.py            # RGB publisher node
 │   ├── spatial_detector.py            # Spatial detection node
+│   ├── launch_utils.py                # Shared launch helpers (local/camera/rviz mode)
 │   └── tools/
 │       ├── pointcloud_from_images.py  # Point-cloud utility node
 │       └── publisch_tf.py             # Detection → TF / marker node
@@ -246,6 +247,18 @@ ros2 run my_depthai_python publisch_tf
 
 ## Launch files
 
+By default everything runs on one computer. To run the camera on a Raspberry Pi and RViz2 on a remote PC, start the same launch file on both:
+
+```bash
+# Raspberry Pi
+ros2 launch my_depthai_python spatial_detector.launch.py mode:=camera
+
+# Remote PC
+ros2 launch my_depthai_python spatial_detector.launch.py mode:=rviz
+```
+
+Both computers need the same `ROS_DOMAIN_ID`. Images are sent as JPEG on `<topic>/compressed`; pass `image_transport:=raw` on both sides to send raw images. This also works for the tracking and pose estimation launch files.
+
 ### depthai_template.launch.py
 
 Starts the `depthai_template` node and optionally RViz2.
@@ -258,6 +271,8 @@ Key arguments:
 
 | Argument | Default | Description |
 |---|---|---|
+| `mode` | `local` | `local`: everything on one computer, `camera`: camera side only, `rviz`: RViz only |
+| `image_transport` | `compressed` | `compressed` or `raw` images between two computers |
 | `topic_name` | `camera/rgb` | RGB output topic |
 | `width` / `height` | `640` / `400` | Output resolution |
 | `fps` | `30.0` | Frame rate |
@@ -278,6 +293,8 @@ Key arguments:
 
 | Argument | Default | Description |
 |---|---|---|
+| `mode` | `local` | `local`: everything on one computer, `camera`: camera side only, `rviz`: RViz only |
+| `image_transport` | `compressed` | `compressed` or `raw` images between two computers |
 | `start_rviz` | `true` | Launch RViz2 |
 | `start_urdf` | `true` | Launch camera URDF / TF publisher |
 | `camera_model` | `OAK-D` | Camera model for URDF |

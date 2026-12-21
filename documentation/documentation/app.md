@@ -8,6 +8,8 @@ Deze appilicatie  demonsteert de cassificatie en positie van een object gedetect
 ```bash
 ros2 launch my_depthai_python spatial_detector.launch.py
 ```
+Draait de camera op een Raspberry Pi en RViz op een andere computer? Zie [Camera op een Raspberry Pi](raspberry_pi.md).
+
 ![image](../images/camera_opstelling.png)
 ![image](../images/nn_objects.jpg)
 

@@ -5,8 +5,11 @@
 ## Kan ik de yolo-spatial-detector zonder RVIZ-monitor starten?
 Start de applicatie als volgt:
 ```bash
-ros2 launch my_depthai_python spatial_detector.launch.py rviz:=false
+ros2 launch my_depthai_python spatial_detector.launch.py start_rviz:=false
 ```
+
+## Kan ik de camera op een Raspberry Pi gebruiken en RVIZ op een andere computer?
+Ja dat kan, zie [Camera op een Raspberry Pi](raspberry_pi.md).
 
 ## Kan ik het camera URDF-model toevoegen aan mijn eigen robot URDF-model?
 Start de camera-applicatie op zonder dat je RVIZ start, zie hierboven.
@@ -100,7 +103,7 @@ ja je kunt de camera URDF combineren met je eigen robot URDF. In dat geval dien 
 
 je start dan de camera-applicatie op zonder dat je RVIZ start.
 ```bash
-ros2 launch my_depthai_python spatial_detector.launch.py rviz:=false
+ros2 launch my_depthai_python spatial_detector.launch.py start_rviz:=false
 ```
 Start je "eigen" robot applicatie met daarin de eigen RVIZ visualisatie. En voeg in de RVIZ-configuratie een `RobotModel` toe met als `Description Topic` het `/camera_description` topic.
 Vergeet niet naderhand de configuratie op te slaan. Je kunt eveneens topics toevoegen die door de camera worden gegenereerd zoals bv.

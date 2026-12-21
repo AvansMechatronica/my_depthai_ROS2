@@ -1,10 +1,15 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 from launch_ros.actions import Node
+from my_depthai_python.launch_utils import (
+    camera_condition,
+    compressed_image_nodes,
+    mode_arguments,
+    rviz_action,
+)
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -126,18 +131,12 @@ def generate_launch_description() -> LaunchDescription:
         respawn=True,
         respawn_delay=2.0,
         parameters=[LaunchConfiguration('params_file')],
+        condition=camera_condition(),
     )
 
     # RViz wordt conditioneel gestart. Zo blijft dezelfde launch bruikbaar
     # op systemen zonder display (bijv. SSH/headless edge-device).
-    rviz_node = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        output='screen',
-        arguments=['-d', LaunchConfiguration('rviz_config')],
-        condition=IfCondition(LaunchConfiguration('start_rviz')),
-    )
+    rviz_node = rviz_action()
 
     # Deze include start de URDF-launch uit het C++ pakket. Alle relevante
     # frame- en pose-argumenten worden 1-op-1 doorgestuurd zodat de TF-boom
@@ -160,7 +159,7 @@ def generate_launch_description() -> LaunchDescription:
             'cam_pitch': LaunchConfiguration('cam_pitch'),
             'cam_yaw': LaunchConfiguration('cam_yaw'),
         }.items(),
-        condition=IfCondition(LaunchConfiguration('start_urdf')),
+        condition=camera_condition('start_urdf'),
     )
 
     # De volgorde in LaunchDescription is bewust expliciet:
@@ -173,6 +172,7 @@ def generate_launch_description() -> LaunchDescription:
     # structuur houdt de launchfile leesbaar en onderhoudbaar.
     return LaunchDescription(
         [
+            *mode_arguments(),
             start_urdf_arg,
             camera_model_arg,
             tf_prefix_arg,
@@ -189,6 +189,7 @@ def generate_launch_description() -> LaunchDescription:
             params_file_arg,
             urdf_launch,
             spatial_detector_node,
+            *compressed_image_nodes('camera/rgb', 'stereo/depth'),
             rviz_node,
         ]
     )

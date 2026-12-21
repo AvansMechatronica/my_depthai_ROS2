@@ -5,6 +5,8 @@ Hier wordt beschreven hoe je de repository kan verkrijgen, kunt bouwen en vervol
 ## Development computer
 Als in dit document gesproken wordt over een development-computer dan wordt hiermee bedoeld de laptop/computer waarop je de software in ROS2 ontwikkelt.
 
+Wil je de camera op een Raspberry Pi gebruiken en RViz op de development-computer? Lees dan ook [Camera op een Raspberry Pi](raspberry_pi.md).
+
 ## Voorbereidingen
 
 ### Installeer udev rules voor de camera
