@@ -89,7 +89,7 @@ rosdep install --ignore-src --from-paths src -y
 
 pip install depthai --break-system-packages
 pip install depthai-nodes --break-system-packages
-pip install opencv-python --break-system-packages
+pip install "opencv-python<4.12" "numpy<2" --break-system-packages
 ```
 
 ::::
@@ -104,6 +104,7 @@ python -m pip install --upgrade pip
 
 # DepthAI python dependency
 python -m pip install depthai
+python -m pip install "opencv-python<4.12" "numpy<2"
 ```
 
 :::{note}
@@ -114,6 +115,10 @@ Als je al ergens een andere virtual environment hebt, en deze wordt gesourced in
 :::::
 
 ::::::
+
+:::{note}
+De versielimieten voor `opencv-python` en `numpy` zijn nodig omdat `cv_bridge` van ROS 2 Jazzy is gebouwd voor OpenCV 4 en NumPy 1. Met OpenCV 5 mislukt het omzetten van de camerabeelden (`Error publishing results: 16`) en worden er geen beelden en detecties gepubliceerd.
+:::
 
 
 ## Bouwen van de workspace
