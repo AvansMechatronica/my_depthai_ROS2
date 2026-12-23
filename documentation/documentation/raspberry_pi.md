@@ -64,10 +64,10 @@ Volg de [installatie](install.md). De udev rules en de DepthAI python dependency
 
 ## Netwerk instellen
 
-Beide computers moeten in hetzelfde netwerk zitten en dezelfde `ROS_DOMAIN_ID` gebruiken. Kies een getal tussen 0 en 101 dat niemand anders in het netwerk gebruikt, en voer op **beide** computers uit:
+Beide computers moeten in hetzelfde netwerk zitten en dezelfde `ROS_DOMAIN_ID` gebruiken. Hier gebruiken we `0`, de standaardwaarde van ROS 2. Gebruiken anderen in het netwerk ook ROS 2, kies dan samen een ander getal tussen 1 en 101. Voer op **beide** computers uit:
 
 ```bash
-echo "export ROS_DOMAIN_ID=42" >> ~/.bashrc
+echo "export ROS_DOMAIN_ID=0" >> ~/.bashrc
 echo "export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET" >> ~/.bashrc
 source ~/.bashrc
 ```
