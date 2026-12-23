@@ -54,6 +54,7 @@ ros2 run my_depthai_object_tracking kalman_tracking_markers_node
 
 - `mode` - `local` (alles op 1 computer, standaard), `camera` (alleen camerakant, bv. Raspberry Pi) of `rviz` (alleen RViz), zie [Camera op een Raspberry Pi](raspberry_pi.md)
 - `image_transport` - `compressed` (standaard) of `raw`, voor beelden tussen twee computers
+- `detections_only` - `true`: alleen detectieresultaten en markers publiceren, geen beelden (standaard `false`)
 - `device` - optionele OAK device id/naam/IP
 - `fps_limit` - runtime FPS-limiet (`0` gebruikt platform-default)
 - `model_name` - preset model-bestandsnaam (bijvoorbeeld `yolov6_nano_r2_coco.RVC2.yaml` of `SimpleFruitsYoloV8.rvc2.tar.xz`)

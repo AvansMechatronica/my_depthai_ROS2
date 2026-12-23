@@ -188,6 +188,7 @@ class HumanPoseNode(Node):
         self.declare_parameter("model", "luxonis/lite-hrnet:18-coco-192x256")
         self.declare_parameter("fps_limit", 0)
         self.declare_parameter("image_topic", "/human_pose/image")
+        self.declare_parameter("detections_only", False)
         self.declare_parameter("landmarks_topic", "/human_pose/landmarks")
         self.declare_parameter("frame_id", "oak_rgb_camera_optical_frame")
         self.declare_parameter("reconnect_interval_sec", 2.0)
@@ -202,7 +203,10 @@ class HumanPoseNode(Node):
         if self._reconnect_interval_sec <= 0.0:
             self._reconnect_interval_sec = 2.0
 
-        self._image_pub = self.create_publisher(Image, self._image_topic, 10)
+        self._detections_only = bool(self.get_parameter("detections_only").value)
+        self._image_pub = None
+        if not self._detections_only:
+            self._image_pub = self.create_publisher(Image, self._image_topic, 10)
         self._landmarks_pub = self.create_publisher(
             HumanLandmarkArray, self._landmarks_topic, 10
         )
@@ -390,20 +394,24 @@ class HumanPoseNode(Node):
         except queue.Empty:
             return
 
-        image_msg = Image()
-        image_msg.header.stamp = self.get_clock().now().to_msg()
-        image_msg.header.frame_id = self._frame_id
-        image_msg.height = frame.shape[0]
-        image_msg.width = frame.shape[1]
-        image_msg.encoding = "bgr8"
-        image_msg.is_bigendian = False
-        image_msg.step = frame.shape[1] * frame.shape[2]
-        image_msg.data = frame.tobytes()
-        self._image_pub.publish(image_msg)
+        stamp = self.get_clock().now().to_msg()
+        frame_id = self._frame_id
+
+        if not self._detections_only:
+            image_msg = Image()
+            image_msg.header.stamp = stamp
+            image_msg.header.frame_id = frame_id
+            image_msg.height = frame.shape[0]
+            image_msg.width = frame.shape[1]
+            image_msg.encoding = "bgr8"
+            image_msg.is_bigendian = False
+            image_msg.step = frame.shape[1] * frame.shape[2]
+            image_msg.data = frame.tobytes()
+            self._image_pub.publish(image_msg)
 
         landmarks_msg = HumanLandmarkArray()
-        landmarks_msg.header.stamp = image_msg.header.stamp
-        landmarks_msg.header.frame_id = image_msg.header.frame_id
+        landmarks_msg.header.stamp = stamp
+        landmarks_msg.header.frame_id = frame_id
         for human in human_landmarks:
             human_msg = HumanLandmark()
             human_msg.label = human["label"]

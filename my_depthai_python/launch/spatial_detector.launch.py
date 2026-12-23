@@ -7,6 +7,7 @@ from launch_ros.actions import Node
 from my_depthai_python.launch_utils import (
     camera_condition,
     compressed_image_nodes,
+    detections_only_argument,
     mode_arguments,
     rviz_action,
 )
@@ -130,7 +131,10 @@ def generate_launch_description() -> LaunchDescription:
         output='screen',
         respawn=True,
         respawn_delay=2.0,
-        parameters=[LaunchConfiguration('params_file')],
+        parameters=[
+            LaunchConfiguration('params_file'),
+            {'detections_only': LaunchConfiguration('detections_only')},
+        ],
         condition=camera_condition(),
     )
 
@@ -173,6 +177,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription(
         [
             *mode_arguments(),
+            detections_only_argument(),
             start_urdf_arg,
             camera_model_arg,
             tf_prefix_arg,

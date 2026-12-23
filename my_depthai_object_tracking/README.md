@@ -55,6 +55,7 @@ ros2 run my_depthai_object_tracking kalman_tracking_markers_node
 
 - `mode` - `local` (everything on one computer, default), `camera` (camera side only, e.g. Raspberry Pi) or `rviz` (RViz only).
 - `image_transport` - `compressed` (default) or `raw`, for images between two computers.
+- `detections_only` - `true`: publish only detection results and markers, no images (default `false`)
 - `device` - optional OAK device id/name/IP
 - `fps_limit` - runtime FPS cap (`0` uses platform default)
 - `model_name` - model file name located in `depthai_models/` (`.yaml` or `.tar.xz`)

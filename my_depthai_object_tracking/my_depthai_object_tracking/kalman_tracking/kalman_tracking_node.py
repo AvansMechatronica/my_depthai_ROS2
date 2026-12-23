@@ -21,6 +21,7 @@ class KalmanTrackingNode(Node):
         self.declare_parameter("model_name", "SimpleFruitsYoloV8.rvc2.tar.xz")
         self.declare_parameter("model_path", "")
         self.declare_parameter("image_topic", "/kalman_tracking/image")
+        self.declare_parameter("detections_only", False)
         self.declare_parameter("tracklets_topic", "/kalman_tracking/tracklets")
         self.declare_parameter("frame_id", "oak_rgb_camera_optical_frame")
         self.declare_parameter("reconnect_interval_sec", 2.0)
@@ -28,7 +29,10 @@ class KalmanTrackingNode(Node):
         image_topic = str(self.get_parameter("image_topic").value)
         tracklets_topic = str(self.get_parameter("tracklets_topic").value)
         self._frame_id = str(self.get_parameter("frame_id").value)
-        self._image_pub = self.create_publisher(Image, image_topic, 10)
+        self._detections_only = bool(self.get_parameter("detections_only").value)
+        self._image_pub = None
+        if not self._detections_only:
+            self._image_pub = self.create_publisher(Image, image_topic, 10)
         self._tracklets_pub = self.create_publisher(
             TrackDetection2DArray, tracklets_topic, 10
         )
@@ -392,6 +396,13 @@ class KalmanTrackingNode(Node):
                 return
 
             assert isinstance(frame, dai.ImgFrame)
+            if self._detections_only:
+                if self._latest_tracklets is not None:
+                    self._publish_tracklets_msg(
+                        self._latest_tracklets, frame.getWidth(), frame.getHeight()
+                    )
+                return
+
             cv_frame = frame.getCvFrame()
             if self._latest_tracklets is not None:
                 self._draw_tracklets(cv_frame, self._latest_tracklets)

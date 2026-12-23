@@ -146,6 +146,7 @@ Includes automatic reconnect logic with optional FPS degradation on repeated rec
 | `nn_archive` | `SimpleFruitsYoloV8.rvc2.tar.xz` | NNArchive filename (looked up in `resources/`) |
 | `show_bounding_boxes` | `true` | Draw bounding boxes on the published image |
 | `publish_images` | `true` | Publish RGB and depth images |
+| `detections_only` | `false` | Set by the launch argument; `true` overrides `publish_images` |
 | `depth_source` | `stereo` | Depth source (`stereo`) |
 | `stereo_extended_disparity` | `false` | Enable extended disparity mode |
 | `spatial_calc_algorithm` | `MIN` | Spatial location calculator algorithm |
@@ -295,6 +296,7 @@ Key arguments:
 |---|---|---|
 | `mode` | `local` | `local`: everything on one computer, `camera`: camera side only, `rviz`: RViz only |
 | `image_transport` | `compressed` | `compressed` or `raw` images between two computers |
+| `detections_only` | `false` | `true`: publish only detections, no images, depth or camera info |
 | `start_rviz` | `true` | Launch RViz2 |
 | `start_urdf` | `true` | Launch camera URDF / TF publisher |
 | `camera_model` | `OAK-D` | Camera model for URDF |

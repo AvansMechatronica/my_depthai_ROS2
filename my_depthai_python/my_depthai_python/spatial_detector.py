@@ -145,6 +145,12 @@ class Publisher(dai.node.HostNode):
         """
         #print("Publisher.process called with new data batch", flush=True)
         try:
+            if not self.publish_images:
+                # Alleen detecties: sla de (dure) beeldconversie over.
+                if self.on_activity is not None:
+                    self.on_activity()
+                self.detection_pub.publish(self.conversion_fn(detections.detections))
+                return
             depthPreview = depthPreview.getCvFrame()
             rgbPreview = rgbPreview.getCvFrame()
             depthFrameColor = self.processDepthFrame(depthPreview)
@@ -280,6 +286,7 @@ class SpatialDetectorNode(Node):
         self.declare_parameter('nn_archive', '')
         self.declare_parameter('show_bounding_boxes', True)
         self.declare_parameter('publish_images', True)
+        self.declare_parameter('detections_only', False)
         self.declare_parameter('auto_degrade_on_reconnect', True)
         self.declare_parameter('reconnect_degrade_threshold', 3)
         self.declare_parameter('degraded_fps', 5.0)
@@ -301,7 +308,11 @@ class SpatialDetectorNode(Node):
         )
         nn_archive_name = self.get_parameter('nn_archive').value
         show_bounding_boxes = bool(self.get_parameter('show_bounding_boxes').value)
-        publish_images = bool(self.get_parameter('publish_images').value)
+        detections_only = bool(self.get_parameter('detections_only').value)
+        # detections_only (launch-argument) gaat voor publish_images uit de YAML.
+        publish_images = (
+            bool(self.get_parameter('publish_images').value) and not detections_only
+        )
         auto_degrade_on_reconnect = bool(
             self.get_parameter('auto_degrade_on_reconnect').value
         )
@@ -331,10 +342,18 @@ class SpatialDetectorNode(Node):
         self.width = depth_width
         self.height = depth_height
 
-        self.image_pub = self.create_publisher(Image, image_topic, 10)
-        self.depth_pub = self.create_publisher(Image, depth_topic, 10)
-        self.depth_raw_pub = self.create_publisher(Image, depth_raw_topic, 10)
-        self.camera_info_pub = self.create_publisher(CameraInfo, camera_info_topic, 10)
+        # Zonder beelden worden de beeldtopics ook niet aangemaakt.
+        self.image_pub = None
+        self.depth_pub = None
+        self.depth_raw_pub = None
+        self.camera_info_pub = None
+        if publish_images:
+            self.image_pub = self.create_publisher(Image, image_topic, 10)
+            self.depth_pub = self.create_publisher(Image, depth_topic, 10)
+            self.depth_raw_pub = self.create_publisher(Image, depth_raw_topic, 10)
+            self.camera_info_pub = self.create_publisher(
+                CameraInfo, camera_info_topic, 10
+            )
         self.detection_pub = self.create_publisher(
             SpatialDetectionArray, detections_topic, 10
         )

@@ -15,6 +15,7 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.substitutions import AndSubstitution, EqualsSubstitution
 from launch.substitutions import LaunchConfiguration, NotEqualsSubstitution
+from launch.substitutions import NotSubstitution
 from launch_ros.actions import Node
 import yaml
 
@@ -41,6 +42,17 @@ def mode_arguments():
     ]
 
 
+def detections_only_argument():
+    """Geef het launch-argument `detections_only` terug, voor launchfiles met detecties."""
+    return DeclareLaunchArgument(
+        'detections_only',
+        default_value='false',
+        choices=['true', 'false'],
+        description='true: publish only detection results (and markers/TF), no images. '
+                    'Set this on the camera side',
+    )
+
+
 def camera_condition(enable_argument=None):
     """Conditie voor de camerakant, optioneel gecombineerd met een start_* argument."""
     camera_side = NotEqualsSubstitution(LaunchConfiguration('mode'), 'rviz')
@@ -53,12 +65,17 @@ def compressed_image_nodes(*image_topics):
     """
     Maak per beeldtopic een node die `<topic>/compressed` publiceert.
 
-    De nodes starten alleen met mode=camera en image_transport=compressed.
+    De nodes starten alleen met mode=camera en image_transport=compressed,
+    en niet met detections_only=true.
     """
     condition = IfCondition(
         AndSubstitution(
             EqualsSubstitution(LaunchConfiguration('mode'), 'camera'),
-            EqualsSubstitution(LaunchConfiguration('image_transport'), 'compressed'),
+            AndSubstitution(
+                EqualsSubstitution(LaunchConfiguration('image_transport'), 'compressed'),
+                # Niet elke launchfile heeft dit argument, vandaar de default.
+                NotSubstitution(LaunchConfiguration('detections_only', default='false')),
+            ),
         )
     )
     return [

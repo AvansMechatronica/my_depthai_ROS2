@@ -122,6 +122,28 @@ Hapert het beeld nog, verlaag dan de framerate op de Raspberry Pi:
 Met `mode:=rviz` opent RViz een tijdelijke kopie van de configuratie. Heb je in RViz iets aangepast, sla dit dan op met **File > Save Config As** en start de volgende keer met `rviz_config:=/pad/naar/mijn_config.rviz`.
 :::
 
+### Alleen detecties, geen beelden
+
+Heb je op de development-computer alleen de resultaten nodig, geef dan op de **Raspberry Pi** `detections_only:=true` mee:
+
+```bash
+ros2 launch my_depthai_python spatial_detector.launch.py mode:=camera detections_only:=true
+```
+
+De beeldtopics (RGB, diepte, camera-info en `/compressed`) worden dan niet aangemaakt. Dit blijft over:
+
+| Launchfile | Resultaten |
+|---|---|
+| `spatial_detector.launch.py` | `/spatial_detections` |
+| `kalman_tracking.launch.py` | `/kalman_tracking/tracklets` en `/kalman_tracking/markers` |
+| `hand_pose.launch.py`, `human_pose.launch.py`, `animal_pose.launch.py` | `/<naam>/landmarks` en `/<naam>/markers`, bijvoorbeeld `/hand_pose/landmarks` |
+
+De TF en het cameramodel blijven ook beschikbaar. RViz start je zoals altijd met `mode:=rviz`; de beeldvensters blijven leeg.
+
+* `spatial_detector.launch.py` publiceert zelf geen markers. Start op de Raspberry Pi ook `publish_tf.launch.py` om de posities van de objecten als TF in RViz te zien.
+* `pointcloud_from_images.launch.py` heeft beelden nodig en werkt niet samen met `detections_only:=true`.
+* `depthai_template.launch.py` publiceert alleen beelden en heeft dit argument niet.
+
 ## Hulpprogramma's
 
 Start de [hulpprogramma's](tools.md) op de Raspberry Pi. De pointcloud-node gebruikt ongecomprimeerde beelden, die dan niet over het netwerk hoeven:
@@ -139,5 +161,6 @@ De pointcloud zelf wordt niet gecomprimeerd en vraagt veel bandbreedte. Verhoog 
 |---|---|
 | RViz toont niets | Zie je de topics met `ros2 topic list` op de development-computer? Zo niet, zie "Netwerk instellen" hierboven |
 | Wel topics, geen beeld | Gebruik op beide computers dezelfde waarde voor `image_transport`. Test met `ros2 topic hz /camera/rgb/compressed` |
+| Geen beeldtopics | Is de camerakant gestart met `detections_only:=true`? |
 | Geen cameramodel in RViz | Is `my_depthai_descriptions` op de development-computer gebouwd en gesourced? |
 | Fouten over TF-tijden | De klokken lopen niet gelijk. Controleer op beide computers `timedatectl` op `System clock synchronized: yes` |

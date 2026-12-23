@@ -140,12 +140,16 @@ class HandPoseNode(Node):
         self.declare_parameter("media_path", "")
         self.declare_parameter("fps_limit", 0)
         self.declare_parameter("image_topic", "/hand_pose/image")
+        self.declare_parameter("detections_only", False)
         self.declare_parameter("landmarks_topic", "/hand_pose/landmarks")
         self.declare_parameter("reconnect_interval_sec", 2.0)
 
         image_topic = str(self.get_parameter("image_topic").value)
         landmarks_topic = str(self.get_parameter("landmarks_topic").value)
-        self._image_pub = self.create_publisher(Image, image_topic, 10)
+        self._detections_only = bool(self.get_parameter("detections_only").value)
+        self._image_pub = None
+        if not self._detections_only:
+            self._image_pub = self.create_publisher(Image, image_topic, 10)
         self._landmarks_pub = self.create_publisher(
             HandLandmarkArray, landmarks_topic, 10
         )
@@ -354,20 +358,24 @@ class HandPoseNode(Node):
         except queue.Empty:
             return
 
-        image_msg = Image()
-        image_msg.header.stamp = self.get_clock().now().to_msg()
-        image_msg.header.frame_id = "oak_rgb_camera_optical_frame"
-        image_msg.height = frame.shape[0]
-        image_msg.width = frame.shape[1]
-        image_msg.encoding = "bgr8"
-        image_msg.is_bigendian = False
-        image_msg.step = frame.shape[1] * frame.shape[2]
-        image_msg.data = frame.tobytes()
-        self._image_pub.publish(image_msg)
+        stamp = self.get_clock().now().to_msg()
+        frame_id = "oak_rgb_camera_optical_frame"
+
+        if not self._detections_only:
+            image_msg = Image()
+            image_msg.header.stamp = stamp
+            image_msg.header.frame_id = frame_id
+            image_msg.height = frame.shape[0]
+            image_msg.width = frame.shape[1]
+            image_msg.encoding = "bgr8"
+            image_msg.is_bigendian = False
+            image_msg.step = frame.shape[1] * frame.shape[2]
+            image_msg.data = frame.tobytes()
+            self._image_pub.publish(image_msg)
 
         landmarks_msg = HandLandmarkArray()
-        landmarks_msg.header.stamp = image_msg.header.stamp
-        landmarks_msg.header.frame_id = image_msg.header.frame_id
+        landmarks_msg.header.stamp = stamp
+        landmarks_msg.header.frame_id = frame_id
         landmarks_msg.landmarks = hand_landmarks
         self._landmarks_pub.publish(landmarks_msg)
 

@@ -8,6 +8,7 @@ from launch.substitutions import PathJoinSubstitution
 from my_depthai_python.launch_utils import (
     camera_condition,
     compressed_image_nodes,
+    detections_only_argument,
     mode_arguments,
     rviz_action,
 )
@@ -154,6 +155,7 @@ def generate_launch_description() -> LaunchDescription:
                 "model_name": LaunchConfiguration("model_name"),
                 "model_path": LaunchConfiguration("model_path"),
                 "image_topic": LaunchConfiguration("image_topic"),
+                "detections_only": LaunchConfiguration("detections_only"),
                 "tracklets_topic": LaunchConfiguration("tracklets_topic"),
                 "frame_id": LaunchConfiguration("frame_id"),
                 "reconnect_interval_sec": LaunchConfiguration("reconnect_interval_sec"),
@@ -202,6 +204,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription(
         [
             *mode_arguments(),
+            detections_only_argument(),
             start_urdf_arg,
             camera_model_arg,
             tf_prefix_arg,
