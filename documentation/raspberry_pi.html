@@ -1,0 +1,351 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camera op een Raspberry Pi &mdash; DepthAI Template Repository 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="next" title="Hulpprogramma’s en tools" href="tools.html" />
+    <link rel="prev" title="Applicaties" href="app.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            DepthAI Template Repository
+              <img src="../_static/avans-hogeschool.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installatie van de DepthAI-repository</a></li>
+<li class="toctree-l1"><a class="reference internal" href="app.html">Applicaties</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Camera op een Raspberry Pi</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#snel-starten">Snel starten</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installatie">Installatie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#raspberry-pi">Raspberry Pi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#development-computer">Development-computer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#netwerk-instellen">Netwerk instellen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#als-de-computers-elkaar-niet-vinden">Als de computers elkaar niet vinden</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#beelden-en-bandbreedte">Beelden en bandbreedte</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#alleen-detecties-geen-beelden">Alleen detecties, geen beelden</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#hulpprogramma-s">Hulpprogramma’s</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#problemen-oplossen">Problemen oplossen</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="tools.html">Hulpprogramma’s en tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ai_netwerk.html">AI Netwerk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_app.html">Aangepaste applicaties</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pose_estimation.html">Pose Estimation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="object_tracking.html">Object Tracking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Problemen oplossen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Veel gestelde vragen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">DepthAI Template Repository</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Camera op een Raspberry Pi</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/raspberry_pi.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="camera-op-een-raspberry-pi">
+<h1>Camera op een Raspberry Pi<a class="headerlink" href="#camera-op-een-raspberry-pi" title="Link to this heading"></a></h1>
+<p>De camera kan op een Raspberry Pi worden aangesloten, terwijl RViz op een andere computer (de development-computer) draait. Je start op beide computers <strong>dezelfde launchfile</strong>. Met het argument <code class="docutils literal notranslate"><span class="pre">mode</span></code> kies je welk deel er start.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></th>
+<th class="head"><p>Waar</p></th>
+<th class="head"><p>Wat start er</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code> <em>(standaard)</em></p></td>
+<td><p>1 computer</p></td>
+<td><p>Alles: camera, URDF/TF, markers en RViz</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">camera</span></code></p></td>
+<td><p>Raspberry Pi</p></td>
+<td><p>Camera, URDF/TF, markers en beeldcompressie, geen RViz</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rviz</span></code></p></td>
+<td><p>Development-computer</p></td>
+<td><p>Alleen RViz</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Werk je op 1 computer, dan verandert er niets. Laat <code class="docutils literal notranslate"><span class="pre">mode</span></code> weg en gebruik de launchfiles zoals in de andere hoofdstukken.</p>
+</div>
+<section id="snel-starten">
+<h2>Snel starten<a class="headerlink" href="#snel-starten" title="Link to this heading"></a></h2>
+<p>Op de Raspberry Pi (bijvoorbeeld via <code class="docutils literal notranslate"><span class="pre">ssh</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>my_depthai_python<span class="w"> </span>spatial_detector.launch.py<span class="w"> </span>mode:<span class="o">=</span>camera
+</pre></div>
+</div>
+<p>Op de development-computer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>my_depthai_python<span class="w"> </span>spatial_detector.launch.py<span class="w"> </span>mode:<span class="o">=</span>rviz
+</pre></div>
+</div>
+<p>De volgorde van starten maakt niet uit.</p>
+<p>Dit werkt voor de volgende launchfiles:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Package</p></th>
+<th class="head"><p>Launchfile</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_python</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">depthai_template.launch.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_python</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spatial_detector.launch.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_object_tracking</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kalman_tracking.launch.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_pose_estimation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hand_pose.launch.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_pose_estimation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">human_pose.launch.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">my_depthai_pose_estimation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">animal_pose.launch.py</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Argumenten voor de camera, zoals <code class="docutils literal notranslate"><span class="pre">fps_limit</span></code>, <code class="docutils literal notranslate"><span class="pre">model_name</span></code> of <code class="docutils literal notranslate"><span class="pre">cam_pos_x</span></code>, geef je op de Raspberry Pi mee. Op de development-computer hebben ze geen effect.</p>
+</section>
+<section id="installatie">
+<h2>Installatie<a class="headerlink" href="#installatie" title="Link to this heading"></a></h2>
+<p>Installeer op beide computers dezelfde versie van deze repository.</p>
+<section id="raspberry-pi">
+<h3>Raspberry Pi<a class="headerlink" href="#raspberry-pi" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Gebruik een 64-bit Ubuntu 24.04 met ROS2 Jazzy. Een versie zonder desktop is voldoende.</p></li>
+<li><p>Volg de <a class="reference internal" href="install.html"><span class="std std-doc">installatie</span></a>, inclusief de udev rules en de DepthAI python dependency.</p></li>
+<li><p>RViz is op de Raspberry Pi niet nodig. Je kunt het overslaan bij het installeren van de dependencies:</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/my_depthai_ws/
+rosdep<span class="w"> </span>install<span class="w"> </span>--ignore-src<span class="w"> </span>--from-paths<span class="w"> </span>src<span class="w"> </span>-y<span class="w"> </span>--skip-keys<span class="w"> </span>rviz2
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Sluit de camera aan op een USB3-poort (blauw). Valt de camera weg, gebruik dan een USB-hub met eigen voeding of een Y-kabel.</p></li>
+</ul>
+</section>
+<section id="development-computer">
+<h3>Development-computer<a class="headerlink" href="#development-computer" title="Link to this heading"></a></h3>
+<p>Volg de <a class="reference internal" href="install.html"><span class="std std-doc">installatie</span></a>. De udev rules en de DepthAI python dependency zijn hier niet nodig als de camera alleen op de Raspberry Pi wordt gebruikt. De workspace moet wel gebouwd zijn, want RViz gebruikt de configuraties, berichten en het 3D-model van de camera uit deze workspace.</p>
+</section>
+</section>
+<section id="netwerk-instellen">
+<h2>Netwerk instellen<a class="headerlink" href="#netwerk-instellen" title="Link to this heading"></a></h2>
+<p>Beide computers moeten in hetzelfde netwerk zitten en dezelfde <code class="docutils literal notranslate"><span class="pre">ROS_DOMAIN_ID</span></code> gebruiken. Hier gebruiken we <code class="docutils literal notranslate"><span class="pre">0</span></code>, de standaardwaarde van ROS 2. Gebruiken anderen in het netwerk ook ROS 2, kies dan samen een ander getal tussen 1 en 101. Voer op <strong>beide</strong> computers uit:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;export ROS_DOMAIN_ID=0&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET&quot;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+</pre></div>
+</div>
+<p>Controleer daarna de verbinding. Start op de Raspberry Pi:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>demo_nodes_py<span class="w"> </span>talker
+</pre></div>
+</div>
+<p>En op de development-computer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>demo_nodes_py<span class="w"> </span>listener
+</pre></div>
+</div>
+<p>Zie je <code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">heard:</span> <span class="pre">...</span></code>, dan werkt het netwerk. Ontbreekt het programma, installeer dan <code class="docutils literal notranslate"><span class="pre">ros-jazzy-demo-nodes-py</span></code>.</p>
+<section id="als-de-computers-elkaar-niet-vinden">
+<h3>Als de computers elkaar niet vinden<a class="headerlink" href="#als-de-computers-elkaar-niet-vinden" title="Link to this heading"></a></h3>
+<p>Veel school- en bedrijfsnetwerken blokkeren multicast. Geef dan op beide computers het IP-adres van de <strong>andere</strong> computer op (opvragen met <code class="docutils literal notranslate"><span class="pre">hostname</span> <span class="pre">-I</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">ROS_STATIC_PEERS</span><span class="o">=</span>&lt;ip_adres_andere_computer&gt;
+</pre></div>
+</div>
+<p>Staat er een firewall aan (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">ufw</span> <span class="pre">status</span></code>), laat de andere computer dan toe:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span>from<span class="w"> </span>&lt;ip_adres_andere_computer&gt;
+</pre></div>
+</div>
+<p>Sommige wifi-netwerken blokkeren al het verkeer tussen deelnemers. Gebruik dan een netwerkkabel of een eigen router.</p>
+</section>
+</section>
+<section id="beelden-en-bandbreedte">
+<h2>Beelden en bandbreedte<a class="headerlink" href="#beelden-en-bandbreedte" title="Link to this heading"></a></h2>
+<p>Ongecomprimeerde beelden van 640x400 bij 30 fps vragen ongeveer 184 Mbit/s. Dat is te veel voor de meeste wifi-verbindingen. Daarom worden de beelden met <code class="docutils literal notranslate"><span class="pre">mode:=camera</span></code> ook als JPEG gepubliceerd, op een topic met de toevoeging <code class="docutils literal notranslate"><span class="pre">/compressed</span></code>, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">/camera/rgb/compressed</span></code>. Met <code class="docutils literal notranslate"><span class="pre">mode:=rviz</span></code> gebruikt RViz automatisch deze topics.</p>
+<p>Wil je toch ongecomprimeerde beelden, bijvoorbeeld via een netwerkkabel, geef dan op <strong>beide</strong> computers mee:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>image_transport:<span class="o">=</span>raw
+</pre></div>
+</div>
+<p>Hapert het beeld nog, verlaag dan de framerate op de Raspberry Pi:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">depthai_template.launch.py</span></code>: <code class="docutils literal notranslate"><span class="pre">fps:=10.0</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spatial_detector.launch.py</span></code>: <code class="docutils literal notranslate"><span class="pre">fps</span></code> in <code class="docutils literal notranslate"><span class="pre">config/spatial_detector.yaml</span></code></p></li>
+<li><p>tracking en pose-estimatie: <code class="docutils literal notranslate"><span class="pre">fps_limit:=10</span></code></p></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Met <code class="docutils literal notranslate"><span class="pre">mode:=rviz</span></code> opent RViz een tijdelijke kopie van de configuratie. Heb je in RViz iets aangepast, sla dit dan op met <strong>File &gt; Save Config As</strong> en start de volgende keer met <code class="docutils literal notranslate"><span class="pre">rviz_config:=/pad/naar/mijn_config.rviz</span></code>.</p>
+</div>
+<section id="alleen-detecties-geen-beelden">
+<h3>Alleen detecties, geen beelden<a class="headerlink" href="#alleen-detecties-geen-beelden" title="Link to this heading"></a></h3>
+<p>Heb je op de development-computer alleen de resultaten nodig, geef dan op de <strong>Raspberry Pi</strong> <code class="docutils literal notranslate"><span class="pre">detections_only:=true</span></code> mee:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>my_depthai_python<span class="w"> </span>spatial_detector.launch.py<span class="w"> </span>mode:<span class="o">=</span>camera<span class="w"> </span>detections_only:<span class="o">=</span><span class="nb">true</span>
+</pre></div>
+</div>
+<p>De beeldtopics (RGB, diepte, camera-info en <code class="docutils literal notranslate"><span class="pre">/compressed</span></code>) worden dan niet aangemaakt. Dit blijft over:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Launchfile</p></th>
+<th class="head"><p>Resultaten</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spatial_detector.launch.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/spatial_detections</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kalman_tracking.launch.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/kalman_tracking/tracklets</span></code> en <code class="docutils literal notranslate"><span class="pre">/kalman_tracking/markers</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hand_pose.launch.py</span></code>, <code class="docutils literal notranslate"><span class="pre">human_pose.launch.py</span></code>, <code class="docutils literal notranslate"><span class="pre">animal_pose.launch.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/&lt;naam&gt;/landmarks</span></code> en <code class="docutils literal notranslate"><span class="pre">/&lt;naam&gt;/markers</span></code>, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">/hand_pose/landmarks</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>De TF en het cameramodel blijven ook beschikbaar. RViz start je zoals altijd met <code class="docutils literal notranslate"><span class="pre">mode:=rviz</span></code>; de beeldvensters blijven leeg.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">spatial_detector.launch.py</span></code> publiceert zelf geen markers. Start op de Raspberry Pi ook <code class="docutils literal notranslate"><span class="pre">publish_tf.launch.py</span></code> om de posities van de objecten als TF in RViz te zien.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pointcloud_from_images.launch.py</span></code> heeft beelden nodig en werkt niet samen met <code class="docutils literal notranslate"><span class="pre">detections_only:=true</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">depthai_template.launch.py</span></code> publiceert alleen beelden en heeft dit argument niet.</p></li>
+</ul>
+</section>
+</section>
+<section id="hulpprogramma-s">
+<h2>Hulpprogramma’s<a class="headerlink" href="#hulpprogramma-s" title="Link to this heading"></a></h2>
+<p>Start de <a class="reference internal" href="tools.html"><span class="std std-doc">hulpprogramma’s</span></a> op de Raspberry Pi. De pointcloud-node gebruikt ongecomprimeerde beelden, die dan niet over het netwerk hoeven:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>my_depthai_python<span class="w"> </span>pointcloud_from_images.launch.py
+ros2<span class="w"> </span>launch<span class="w"> </span>my_depthai_python<span class="w"> </span>publish_tf.launch.py
+</pre></div>
+</div>
+<p>De pointcloud zelf wordt niet gecomprimeerd en vraagt veel bandbreedte. Verhoog <code class="docutils literal notranslate"><span class="pre">pixel_step</span></code> in <code class="docutils literal notranslate"><span class="pre">config/pointcloud_from_images.yaml</span></code> om hem kleiner te maken.</p>
+</section>
+<section id="problemen-oplossen">
+<h2>Problemen oplossen<a class="headerlink" href="#problemen-oplossen" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Probleem</p></th>
+<th class="head"><p>Controleer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RViz toont niets</p></td>
+<td><p>Zie je de topics met <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">topic</span> <span class="pre">list</span></code> op de development-computer? Zo niet, zie “Netwerk instellen” hierboven</p></td>
+</tr>
+<tr class="row-odd"><td><p>Wel topics, geen beeld</p></td>
+<td><p>Gebruik op beide computers dezelfde waarde voor <code class="docutils literal notranslate"><span class="pre">image_transport</span></code>. Test met <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">topic</span> <span class="pre">hz</span> <span class="pre">/camera/rgb/compressed</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Geen beeldtopics</p></td>
+<td><p>Is de camerakant gestart met <code class="docutils literal notranslate"><span class="pre">detections_only:=true</span></code>?</p></td>
+</tr>
+<tr class="row-odd"><td><p>Geen cameramodel in RViz</p></td>
+<td><p>Is <code class="docutils literal notranslate"><span class="pre">my_depthai_descriptions</span></code> op de development-computer gebouwd en gesourced?</p></td>
+</tr>
+<tr class="row-even"><td><p>Fouten over TF-tijden</p></td>
+<td><p>De klokken lopen niet gelijk. Controleer op beide computers <code class="docutils literal notranslate"><span class="pre">timedatectl</span></code> op <code class="docutils literal notranslate"><span class="pre">System</span> <span class="pre">clock</span> <span class="pre">synchronized:</span> <span class="pre">yes</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="app.html" class="btn btn-neutral float-left" title="Applicaties" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="tools.html" class="btn btn-neutral float-right" title="Hulpprogramma’s en tools" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
